@@ -22,6 +22,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProductListViewModelTest {
@@ -48,39 +49,39 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(1L), product(2L)), nextPage = 2)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.isInitialLoading).isFalse()
-        assertThat(s.isError).isFalse()
-        assertThat(s.items.map { it.id }).containsExactly(1L, 2L).inOrder()
-        assertThat(s.endReached).isFalse()
+        val state = viewModel.uiState.value
+        assertThat(state.isInitialLoading).isFalse()
+        assertThat(state.isError).isFalse()
+        assertThat(state.items.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(state.endReached).isFalse()
     }
 
     @Test
     fun `initial state is isInitialLoading=true before use case completes`() = runTest(testDispatcher) {
         coEvery { useCase(1) } returns Result.Success(PagedProducts(emptyList(), nextPage = null))
 
-        val vm = newViewModel()
-        // do not advance yet
-        assertThat(vm.uiState.value.isInitialLoading).isTrue()
+        val viewModel = newViewModel()
+        // tempo virtual ainda parado: a carga inicial não rodou
+        assertThat(viewModel.uiState.value.isInitialLoading).isTrue()
 
         advanceUntilIdle()
-        assertThat(vm.uiState.value.isInitialLoading).isFalse()
+        assertThat(viewModel.uiState.value.isInitialLoading).isFalse()
     }
 
     @Test
     fun `initial load error sets isError and clears loading`() = runTest(testDispatcher) {
         coEvery { useCase(1) } returns Result.Error(IOException("boom"))
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.isError).isTrue()
-        assertThat(s.isInitialLoading).isFalse()
-        assertThat(s.items).isEmpty()
+        val state = viewModel.uiState.value
+        assertThat(state.isError).isTrue()
+        assertThat(state.isInitialLoading).isFalse()
+        assertThat(state.items).isEmpty()
     }
 
     @Test
@@ -90,16 +91,16 @@ class ProductListViewModelTest {
             Result.Success(PagedProducts(items = listOf(product(7L)), nextPage = null))
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
-        assertThat(vm.uiState.value.isError).isTrue()
+        assertThat(viewModel.uiState.value.isError).isTrue()
 
-        vm.retry()
+        viewModel.retry()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.isError).isFalse()
-        assertThat(s.items.map { it.id }).containsExactly(7L)
+        val state = viewModel.uiState.value
+        assertThat(state.isError).isFalse()
+        assertThat(state.items.map { it.id }).containsExactly(7L)
         coVerify(exactly = 2) { useCase(1) }
     }
 
@@ -109,10 +110,10 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(1L)), nextPage = 2)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.retry()
+        viewModel.retry()
         advanceUntilIdle()
 
         coVerify(exactly = 1) { useCase(1) }
@@ -129,16 +130,16 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(3L), product(4L)), nextPage = 3)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.items.map { it.id }).containsExactly(1L, 2L, 3L, 4L).inOrder()
-        assertThat(s.endReached).isFalse()
-        assertThat(s.isLoadingNextPage).isFalse()
+        val state = viewModel.uiState.value
+        assertThat(state.items.map { it.id }).containsExactly(1L, 2L, 3L, 4L).inOrder()
+        assertThat(state.endReached).isFalse()
+        assertThat(state.isLoadingNextPage).isFalse()
     }
 
     @Test
@@ -147,17 +148,17 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(1L), product(2L)), nextPage = 2)
         )
         coEvery { useCase(2) } returns Result.Success(
-            // id 2 repete (offset mutável no servidor)
+            // id 2 repete (offset mutável no servidor entre páginas)
             PagedProducts(items = listOf(product(2L), product(3L)), nextPage = 3)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
-        vm.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.items.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
+        val state = viewModel.uiState.value
+        assertThat(state.items.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
     }
 
     @Test
@@ -169,12 +170,12 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(2L)), nextPage = null)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
-        vm.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
-        assertThat(vm.uiState.value.endReached).isTrue()
+        assertThat(viewModel.uiState.value.endReached).isTrue()
     }
 
     @Test
@@ -183,14 +184,15 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(1L)), nextPage = null)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
-        assertThat(vm.uiState.value.endReached).isTrue()
+        assertThat(viewModel.uiState.value.endReached).isTrue()
 
-        vm.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { useCase(any()) } // só a carga inicial
+        // só a carga inicial chegou ao use case
+        coVerify(exactly = 1) { useCase(any()) }
     }
 
     @Test
@@ -202,12 +204,12 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(2L)), nextPage = 3)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.loadNextPage()
-        vm.loadNextPage()
-        vm.loadNextPage()
+        viewModel.loadNextPage()
+        viewModel.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
         coVerify(exactly = 1) { useCase(2) }
@@ -222,16 +224,17 @@ class ProductListViewModelTest {
         )
         coEvery { useCase(2) } returns Result.Error(IOException("network"))
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
-        vm.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.pageError).isTrue()
-        assertThat(s.isLoadingNextPage).isFalse()
-        assertThat(s.items.map { it.id }).containsExactly(1L) // não muda
-        assertThat(s.endReached).isFalse()
+        val state = viewModel.uiState.value
+        assertThat(state.pageError).isTrue()
+        assertThat(state.isLoadingNextPage).isFalse()
+        // items da carga inicial preservados
+        assertThat(state.items.map { it.id }).containsExactly(1L)
+        assertThat(state.endReached).isFalse()
     }
 
     @Test
@@ -244,20 +247,23 @@ class ProductListViewModelTest {
             Result.Success(PagedProducts(items = listOf(product(2L)), nextPage = 3))
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.loadNextPage() // falha
+        // primeira tentativa de paginar falha
+        viewModel.loadNextPage()
         advanceUntilIdle()
-        assertThat(vm.uiState.value.pageError).isTrue()
+        assertThat(viewModel.uiState.value.pageError).isTrue()
 
-        vm.loadNextPage() // retry
+        // usuário toca "tentar novamente" no footer
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.pageError).isFalse()
-        assertThat(s.items.map { it.id }).containsExactly(1L, 2L).inOrder()
-        coVerify(exactly = 2) { useCase(2) } // mesmo cursor
+        val state = viewModel.uiState.value
+        assertThat(state.pageError).isFalse()
+        assertThat(state.items.map { it.id }).containsExactly(1L, 2L).inOrder()
+        // mesmo cursor (page=2) pedido nas duas tentativas
+        coVerify(exactly = 2) { useCase(2) }
     }
 
     // ---------- Busca local ----------
@@ -275,16 +281,16 @@ class ProductListViewModelTest {
             )
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.onQueryChange("agatha")
-        advanceTimeBy(301)
+        viewModel.onQueryChange("agatha")
+        advanceTimeBy(301.milliseconds)
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.query).isEqualTo("agatha")
-        assertThat(s.items.map { it.id }).containsExactly(1L, 3L).inOrder()
+        val state = viewModel.uiState.value
+        assertThat(state.query).isEqualTo("agatha")
+        assertThat(state.items.map { it.id }).containsExactly(1L, 3L).inOrder()
     }
 
     @Test
@@ -293,28 +299,29 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(1L, title = "vestido")), nextPage = null)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.uiState.test {
-            // descarta estado pós carga inicial
+        viewModel.uiState.test {
+            // descarta o estado pós carga inicial para começar limpo
             skipItems(1)
 
-            vm.onQueryChange("v")
-            advanceTimeBy(100)
+            viewModel.onQueryChange("v")
+            advanceTimeBy(100.milliseconds)
             expectNoEvents()
 
-            vm.onQueryChange("ve")
-            advanceTimeBy(100)
+            viewModel.onQueryChange("ve")
+            advanceTimeBy(100.milliseconds)
             expectNoEvents()
 
-            vm.onQueryChange("ves")
-            advanceTimeBy(299)
+            viewModel.onQueryChange("ves")
+            advanceTimeBy(299.milliseconds)
             expectNoEvents()
 
-            advanceTimeBy(2) // total 301ms desde "ves"
-            val s = awaitItem()
-            assertThat(s.query).isEqualTo("ves")
+            // ultrapassa o 300ms desde a última digitação ("ves")
+            advanceTimeBy(2.milliseconds)
+            val state = awaitItem()
+            assertThat(state.query).isEqualTo("ves")
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -325,16 +332,16 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(1L, title = "vestido")), nextPage = null)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.onQueryChange("xyznotfound")
-        advanceTimeBy(301)
+        viewModel.onQueryChange("xyznotfound")
+        advanceTimeBy(301.milliseconds)
         advanceUntilIdle()
 
-        val s = vm.uiState.value
-        assertThat(s.items).isEmpty()
-        assertThat(s.isSearchEmpty).isTrue()
+        val state = viewModel.uiState.value
+        assertThat(state.items).isEmpty()
+        assertThat(state.isSearchEmpty).isTrue()
     }
 
     @Test
@@ -346,14 +353,14 @@ class ProductListViewModelTest {
             PagedProducts(items = emptyList(), nextPage = null)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.onQueryChange("vest")
-        advanceTimeBy(301)
+        viewModel.onQueryChange("vest")
+        advanceTimeBy(301.milliseconds)
         advanceUntilIdle()
 
-        vm.loadNextPage()
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { useCase(2) }
@@ -368,26 +375,28 @@ class ProductListViewModelTest {
             PagedProducts(items = listOf(product(2L)), nextPage = 3)
         )
 
-        val vm = newViewModel()
+        val viewModel = newViewModel()
         advanceUntilIdle()
 
-        vm.onQueryChange("foo")
-        advanceTimeBy(301)
+        viewModel.onQueryChange("foo")
+        advanceTimeBy(301.milliseconds)
         advanceUntilIdle()
 
-        vm.loadNextPage() // pausado pela busca
+        // busca ativa: tentativa de paginar é pausada
+        viewModel.loadNextPage()
         advanceUntilIdle()
         coVerify(exactly = 0) { useCase(2) }
 
-        vm.onQueryChange("")
-        advanceTimeBy(301)
+        viewModel.onQueryChange("")
+        advanceTimeBy(301.milliseconds)
         advanceUntilIdle()
 
-        vm.loadNextPage() // agora retoma do nextPage=2
+        // query limpa: retoma do cursor preservado (nextPage=2)
+        viewModel.loadNextPage()
         advanceUntilIdle()
 
         coVerify(exactly = 1) { useCase(2) }
-        assertThat(vm.uiState.value.items.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(viewModel.uiState.value.items.map { it.id }).containsExactly(1L, 2L).inOrder()
     }
 
     // ---------- helpers ----------
