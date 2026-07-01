@@ -18,5 +18,5 @@ val dataModule = module {
 
     single { ProductMapper(get()) }
 
-    single<ProductRepository> { ProductRepositoryImpl(api = get(), mapper = get()) }
+    single<ProductRepository> { ProductRepositoryImpl(api = get(), mapper = get(), dispatchers = get()) }
 }

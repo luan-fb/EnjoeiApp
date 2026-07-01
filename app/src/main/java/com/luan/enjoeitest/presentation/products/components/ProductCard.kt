@@ -22,6 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
+import com.luan.enjoeitest.R
 import com.luan.enjoeitest.core.ui.price.toBrlCurrency
 import com.luan.enjoeitest.core.ui.theme.EnjoeiBrandPurple
 import com.luan.enjoeitest.core.ui.theme.EnjoeiOnBrand
@@ -80,7 +82,7 @@ private fun DiscountBadge(percent: Int, modifier: Modifier = Modifier) {
             .padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
         Text(
-            text = "$percent% off",
+            text = stringResource(id = R.string.product_discount_format, percent),
             color = EnjoeiOnBrand,
             style = priceStyle
         )

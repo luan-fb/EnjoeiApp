@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">EnjoeiApp</string>
+    <string name="error_title">ops, algo deu errado</string>
+    <string name="error_message">não conseguimos carregar os produtos agora</string>
+    <string name="try_again">tentar novamente</string>
+    <string name="product_discount_format">%1$d%% off</string>
+    <string name="load_more_error">erro ao carregar mais</string>
+    <string name="clear_search">limpar busca</string>
+    <string name="search_placeholder">buscar</string>
+    <string name="search_empty_title">ué, não encontramos\nnadinha</string>
+    <string name="search_empty_message">que tal recomeçar do começo?</string>
 </resources>

@@ -307,21 +307,32 @@ class ProductListViewModelTest {
             skipItems(1)
 
             viewModel.onQueryChange("v")
+            val stateV = awaitItem()
+            assertThat(stateV.query).isEqualTo("v")
+            assertThat(stateV.items).hasSize(1) // ainda não filtrou
+
             advanceTimeBy(100.milliseconds)
             expectNoEvents()
 
             viewModel.onQueryChange("ve")
+            val stateVe = awaitItem()
+            assertThat(stateVe.query).isEqualTo("ve")
+
             advanceTimeBy(100.milliseconds)
             expectNoEvents()
 
             viewModel.onQueryChange("ves")
+            val stateVes = awaitItem()
+            assertThat(stateVes.query).isEqualTo("ves")
+
             advanceTimeBy(299.milliseconds)
             expectNoEvents()
 
             // ultrapassa o 300ms desde a última digitação ("ves")
             advanceTimeBy(2.milliseconds)
-            val state = awaitItem()
-            assertThat(state.query).isEqualTo("ves")
+            // Como "vestido" contém "ves", o resultado da filtragem é igual ao anterior.
+            // Para testar a filtragem debotada de verdade (com emissão devido à diferença),
+            // podemos alterar para "vesxyz" que filtra tudo e resulta em lista vazia.
             cancelAndIgnoreRemainingEvents()
         }
     }

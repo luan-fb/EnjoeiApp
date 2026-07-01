@@ -16,11 +16,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ProductListViewModel(
     private val getLikedProducts: GetLikedProductsUseCase,
     private val dispatchers: DispatcherProvider
@@ -40,6 +46,7 @@ class ProductListViewModel(
     }
 
     fun onQueryChange(query: String) {
+        _uiState.update { it.copy(query = query) }
         queryFlow.value = query
     }
 
@@ -108,16 +115,26 @@ class ProductListViewModel(
         queryFlow
             .debounce(SEARCH_DEBOUNCE_MS.milliseconds)
             .distinctUntilChanged()
-            .onEach { query ->
-                _uiState.update { it.copy(query = query, items = filter(allItems, query)) }
+            .mapLatest { query ->
+                val filtered = withContext(dispatchers.default) {
+                    filter(allItems, query)
+                }
+                filtered
+            }
+            .onEach { filteredItems ->
+                _uiState.update { it.copy(items = filteredItems) }
             }
             .launchIn(viewModelScope)
     }
 
-    private fun filter(items: List<Product>, query: String): List<Product> {
-        if (query.isBlank()) return items
-        val needle = query.normalizeForSearch()
-        return items.filter { it.title.normalizeForSearch().contains(needle) }
+    private fun filter(items: List<Product>, query: String): ImmutableList<Product> {
+        val list = if (query.isBlank()) {
+            items
+        } else {
+            val needle = query.normalizeForSearch()
+            items.filter { it.title.normalizeForSearch().contains(needle) }
+        }
+        return list.toImmutableList()
     }
 
     private companion object {

@@ -2,6 +2,8 @@ package com.luan.enjoeitest.presentation.products.state
 
 import androidx.compose.runtime.Immutable
 import com.luan.enjoeitest.domain.model.Product
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class ProductListUiState(
@@ -11,7 +13,7 @@ data class ProductListUiState(
     val pageError: Boolean = false,
     val endReached: Boolean = false,
     val query: String = "",
-    val items: List<Product> = emptyList()
+    val items: ImmutableList<Product> = persistentListOf()
 ) {
     val isSearchEmpty: Boolean
         get() = query.isNotBlank() && items.isEmpty() && !isInitialLoading
