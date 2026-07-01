@@ -9,3 +9,8 @@ val EnjoeiBackground = Color(0xFFFFFFFF)
 val EnjoeiSurface = Color(0xFFF7F7F7)
 val EnjoeiOnSurface = Color(0xFF1A1A1A)
 val EnjoeiMuted = Color(0xFF7D7A77)
+
+val EnjoeiPriceText = Color(0xFF222222)
+val EnjoeiPriceStrikethrough = Color(0xFF7D7A77)
+val EnjoeiShimmer = Color(0xFFF9F8F7)
+val EnjoeiDivider = Color(0xFFF1EEEC)

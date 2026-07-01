@@ -37,6 +37,7 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
+compose-ui-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts" }
 
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koinBom" }
 koin-core = { module = "io.insert-koin:koin-core" }
@@ -67,7 +68,7 @@ compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 
 [bundles]
-compose = ["compose-ui", "compose-material3", "compose-foundation", "compose-ui-tooling-preview"]
+compose = ["compose-ui", "compose-material3", "compose-foundation", "compose-ui-tooling-preview", "compose-ui-google-fonts"]
 koin = ["koin-core", "koin-android", "koin-compose"]
 network = ["retrofit", "retrofit-serialization", "okhttp", "okhttp-logging", "kotlinx-serialization-json"]
 test-unit = ["junit", "mockk", "turbine", "truth", "coroutines-test", "koin-test-junit4"]
