@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +39,8 @@ import com.luan.enjoeitest.core.ui.theme.EnjoeiSearchBackground
 import com.luan.enjoeitest.core.ui.theme.EnjoeiSearchPlaceholder
 import com.luan.enjoeitest.core.ui.theme.EnjoeiTheme
 import com.luan.enjoeitest.core.ui.theme.MontserratFontFamily
+
+const val SearchFieldTestTag = "search_field"
 
 private val inputTextStyle = TextStyle(
     fontFamily = MontserratFontFamily,
@@ -112,7 +115,9 @@ private fun SearchInput(
                         capitalization = KeyboardCapitalization.None,
                         imeAction = ImeAction.Search
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(SearchFieldTestTag)
                 )
                 if (text.isEmpty()) {
                     Text(

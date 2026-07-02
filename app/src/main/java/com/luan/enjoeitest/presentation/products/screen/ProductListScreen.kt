@@ -38,7 +38,7 @@ fun ProductListScreen(viewModel: ProductListViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun ProductListContent(
+internal fun ProductListContent(
     state: ProductListUiState,
     onQueryChange: (String) -> Unit,
     onLoadMore: () -> Unit,
