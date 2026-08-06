@@ -1,0 +1,40 @@
+# Configura o analisador estático do Dart. Equivalente ao detekt/ktlint do lado Kotlin.
+# `flutter analyze` roda essas regras; o IDE mostra em tempo real.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    # Trata como erro coisas que por padrão são só warning.
+    strict-casts: true      # proíbe cast implícito de dynamic
+    strict-inference: true  # proíbe inferência que caia em dynamic
+    strict-raw-types: true  # proíbe tipo genérico sem parâmetro (List em vez de List<T>)
+
+  errors:
+    # Sobe de warning para error: código morto/incorreto não passa.
+    unused_import: error
+    unused_local_variable: error
+    dead_code: error
+
+linter:
+  rules:
+    # --- Imutabilidade e performance ---
+    prefer_const_constructors: true          # widget const não é reconstruído
+    prefer_const_constructors_in_immutables: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_locals: true                # val em vez de var, por padrão
+    prefer_final_in_for_each: true
+
+    # --- Estilo ---
+    prefer_single_quotes: true               # padrão da comunidade Dart
+    always_declare_return_types: true
+    require_trailing_commas: true            # formatação vertical estável no dartfmt
+    directives_ordering: true                # imports ordenados
+
+    # --- Correção ---
+    avoid_print: true                        # usar logger, não print
+    unawaited_futures: true                  # Future ignorado sem await é bug silencioso
+    use_build_context_synchronously: true    # BuildContext após await = crash em potencial
+    avoid_dynamic_calls: true
+    cancel_subscriptions: true               # StreamSubscription sem cancel vaza
+    close_sinks: true
