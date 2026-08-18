@@ -6,16 +6,12 @@ import 'package:enjoei_flutter/data/remote/mapper/product_mapper.dart';
 import 'package:enjoei_flutter/data/repository/product_repository_impl.dart';
 import 'package:enjoei_flutter/domain/repository/product_repository.dart';
 import 'package:enjoei_flutter/domain/usecase/get_liked_products_use_case.dart';
+import 'package:enjoei_flutter/presentation/products/cubit/product_list_cubit.dart';
 import 'package:enjoei_flutter/presentation/products/products_route.dart';
 import 'package:enjoei_flutter/presentation/products/screen/product_list_screen.dart';
 import 'package:go_router_modular/go_router_modular.dart';
 
 /// Módulo da feature: registra as dependências dela e declara suas rotas.
-///
-/// É o `ProductsModule` do Koin e a entrada de navegação, no mesmo arquivo —
-/// a diferença conceitual mais forte em relação ao Android, onde DI e
-/// navegação são sistemas separados. Aqui os binds vivem e morrem com o
-/// módulo: sair da rota dispara o dispose automático.
 class ProductsModule extends Module {
   @override
   void binds(Injector i) {
@@ -39,6 +35,13 @@ class ProductsModule extends Module {
       // UseCases
       ..addSingleton<GetLikedProductsUseCase>(
         (i) => GetLikedProductsUseCase(i.get<ProductRepository>()),
+      )
+      // Cubits
+      // `add` (factory), não `addSingleton`: cada entrada na tela quer um
+      // Cubit novo, com estado zerado. Singleton devolveria o estado da
+      // visita anterior — incluindo a lista já paginada.
+      ..add<ProductListCubit>(
+        (i) => ProductListCubit(i.get<GetLikedProductsUseCase>()),
       );
   }
 
@@ -47,9 +50,8 @@ class ProductsModule extends Module {
     ChildRoute(
       ProductsRouteRelative.products,
       name: ProductsRouteRelative.productsNamed,
-      child: (context, state) => ProductListScreen(
-        getLikedProducts: Modular.get<GetLikedProductsUseCase>(),
-      ),
+      child: (context, state) =>
+          ProductListScreen(cubit: Modular.get<ProductListCubit>()),
     ),
   ];
 }
