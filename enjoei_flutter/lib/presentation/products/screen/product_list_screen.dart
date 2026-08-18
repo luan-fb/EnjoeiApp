@@ -20,7 +20,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   void initState() {
     super.initState();
-    // A carga inicial é disparada aqui, não no construtor do Cubit — ver o
+    // A carga inicial é disparada aqui, não no construtor do Cubit ver o
     // comentário no ProductListCubit sobre testabilidade.
     widget.cubit.loadInitial();
   }
