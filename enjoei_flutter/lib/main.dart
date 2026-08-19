@@ -1,3 +1,8 @@
+// `debugLogDiagnostics` tem default `true`, e o analyzer avalia `kDebugMode`
+// como const true no build de debug — daí o alarme de redundância. Em release
+// ele vira false, que é exatamente o motivo de o argumento existir.
+// ignore_for_file: avoid_redundant_argument_values
+
 import 'package:enjoei_flutter/app_module.dart';
 import 'package:enjoei_flutter/app_widget.dart';
 import 'package:enjoei_flutter/presentation/products/products_route.dart';

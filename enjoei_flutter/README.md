@@ -5,10 +5,11 @@ para Flutter, usando a stack do Enjoei: **Cubit** para controle de estado e
 **go_router_modular** para injeção de dependências e rotas.
 
 **Stack:** Flutter 3.44 · Dart 3.12 · flutter_bloc · go_router_modular · Dio · Equatable ·
-mocktail · bloc_test
+flutter_svg · google_fonts · intl · cached_network_image · mocktail · bloc_test ·
+very_good_analysis · import_lint
 
-> ⚠️ **Migração em andamento — a camada de UI ainda não foi feita.**
-> A regra de negócio está portada e testada; a tela é provisória. Detalhes abaixo.
+**Status:** todas as camadas portadas — domínio, dados, DI/rotas, estado e UI.
+59 testes verdes, `flutter analyze` limpo, regra de arquitetura verificada.
 
 ---
 
@@ -16,8 +17,8 @@ mocktail · bloc_test
 
 ```bash
 flutter pub get
-flutter test        # 48 testes
 flutter run         # precisa de emulador ou device conectado
+make check          # formatação + lints + regras de camada + 59 testes
 ```
 
 Sem `local.properties`, sem chave de API — a API do Enjoei usada é pública.
@@ -32,7 +33,7 @@ flutter run --dart-define=API_BASE_URL=https://www.enjoei.com.br/api/v5/
 
 ## O que já está feito
 
-**48 testes verdes · `flutter analyze` limpo**
+**59 testes verdes · `flutter analyze` limpo · regras de camada verdes**
 
 | Camada | O que tem | Testes |
 |---|---|---|
@@ -40,6 +41,7 @@ flutter run --dart-define=API_BASE_URL=https://www.enjoei.com.br/api/v5/
 | **Data** | Dio, DTOs com parse manual, mapper com a regra de desconto, repository convertendo exceção em `Result` | 22 |
 | **DI + rotas** | `AppModule` / `ProductsModule` com binds tipados, rota nomeada seguindo a convenção do pacote | — |
 | **Estado** | `ProductListCubit` com as 10 regras da ViewModel original | 20 |
+| **UI** | tema da marca, header, busca, grid de cards, shimmer, estados de erro e busca vazia | 11 |
 
 As regras de negócio do app Kotlin sobreviveram ao port e cada uma tem teste nomeando ela:
 paginação por cursor, cursor que só avança no sucesso (retry re-pede a mesma página),
@@ -64,34 +66,58 @@ durante a busca, guarda de concorrência, e erro inicial separado do erro de pá
 
 ## O que falta
 
-### 1. UI
+- **Screenshots** — o README do app Kotlin tem três; aqui ainda não há nenhuma.
+- **Diagrama de arquitetura** no nível do que existe para o app Kotlin.
 
-**É o que falta de mais substancial.** A tela atual
-(`lib/presentation/products/screen/product_list_screen.dart`) é **provisória e está marcada
-como tal no código**. Ela já roda sobre o Cubit de verdade — busca com debounce, scroll
-infinito e os estados de erro funcionam — mas com `ListTile` cru, sem tema e sem imagem.
+Nada de funcionalidade: o app está completo e roda.
 
-Faltam ~1000 linhas equivalentes ao que existe em Compose: tema (paleta e Montserrat),
-`ProductCard`, `ProductGrid`, `SearchBar`, shimmer de loading, estados de erro e de busca
-vazia, e formatação de moeda em pt-BR.
+---
 
-### 2. Testes de UI
+## Qualidade de código
 
-Os 5 testes de widget equivalentes ao `ProductListScreenTest.kt` (loading, sucesso, busca
-vazia, erro com retry, digitar na busca) ainda não existem — dependem da UI real.
+`make check` roda tudo. É o `./gradlew check` deste projeto, e existe porque as checagens
+moram em ferramentas separadas — regra que depende de alguém lembrar de rodar não é regra.
 
-### 3. README final
+| Alvo | O que faz |
+|---|---|
+| `make format-check` | falha se algo não está formatado em 80 colunas |
+| `make analyze` | `very_good_analysis` + regras deste projeto |
+| `make arch` | regra de dependência entre camadas |
+| `make test` | 59 testes |
 
-Este arquivo é um status de migração. O README definitivo — no nível do que existe na raiz
-do repo para o app Kotlin, com diagrama de arquitetura, screenshots e as decisões
-justificadas — ainda está por fazer.
+### Lint
 
-### 4. Verificação de arquitetura — sem equivalente
+Base é o **`very_good_analysis`**, bem mais estrito que o `flutter_lints` do template.
+Duas regras dele estão desligadas, cada uma com o motivo no `analysis_options.yaml`:
+`public_member_api_docs` (exigiria dartdoc em todo membro público — faz sentido em pacote
+publicado, não em app) e `one_member_abstracts` (`ProductRepository` é contrato de camada,
+não callback).
+
+Onde o lint está errado para um caso específico, a supressão é **pontual e justificada**,
+nunca global — há três `ignore_for_file` no projeto, cada um com o parágrafo explicando por
+quê. Em `test/` há um `analysis_options.yaml` próprio que relaxa
+`avoid_redundant_argument_values`, porque em teste repetir o default é documentação.
+
+### Regra de arquitetura — o substituto do Konsist
 
 O app Kotlin tem 5 testes de Konsist que quebram o build se o domínio importar Android ou
-se a presentation falar direto com data. **Não há equivalente direto em Flutter.** Hoje a
-regra de dependência existe como convenção de pasta, não como teste. Opções em aberto:
-`import_lint`, um custom lint, ou aceitar e documentar.
+se a presentation falar direto com data. Não existe Konsist em Flutter; o equivalente aqui
+é **`import_lint`**, que declara pares `(target, from)` proibidos:
+
+| Regra | Konsist equivalente |
+|---|---|
+| `domain_nao_importa_data` | domain does not depend on data |
+| `domain_nao_importa_presentation` | domain does not depend on presentation |
+| `domain_nao_importa_flutter` | domain does not depend on android/androidx |
+| `domain_nao_importa_infra` | domain does not depend on external frameworks |
+| `cubit/screen/components_nao_importam_data` | presentation does not depend on data |
+
+A última foi **adaptada de propósito**, e vale saber por quê. No app Android o DI vivia em
+`di/`, fora da presentation, então bastava proibir a pasta inteira. Em Flutter o `SKILL.md`
+do `go_router_modular` prescreve o `*_module.dart` junto da feature — o módulo é DI e rota
+no mesmo arquivo, e conhecer as implementações concretas é literalmente a função dele.
+A regra passou a mirar o que ela de fato protege (tela, componentes e cubit) em vez de
+distorcer a estrutura para caber numa regra herdada do Kotlin.
 
 ---
 

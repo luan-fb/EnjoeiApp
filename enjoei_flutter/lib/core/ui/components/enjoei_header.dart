@@ -13,8 +13,7 @@ class EnjoeiHeader extends StatelessWidget implements PreferredSizeWidget {
   static const double _dividerHeight = 3;
 
   @override
-  Size get preferredSize =>
-      const Size.fromHeight(_barHeight + _dividerHeight);
+  Size get preferredSize => const Size.fromHeight(_barHeight + _dividerHeight);
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:enjoei_flutter/core/config/api_config.dart';
 import 'package:enjoei_flutter/data/remote/api/product_api.dart';
 import 'package:enjoei_flutter/data/remote/image_url_builder.dart';
 import 'package:enjoei_flutter/data/remote/mapper/product_mapper.dart';
@@ -18,7 +17,7 @@ class ProductsModule extends Module {
     i
       // Services
       ..addSingleton<ImageUrlBuilder>(
-        (i) => const ImageUrlBuilder(baseUrl: ApiConfig.photoBaseUrl),
+        (i) => const ImageUrlBuilder(),
       )
       // DataSources
       ..addSingleton<ProductApi>((i) => ProductApi(i.get<Dio>()))

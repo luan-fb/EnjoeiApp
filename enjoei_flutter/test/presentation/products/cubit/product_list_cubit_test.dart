@@ -259,7 +259,8 @@ void main() {
     blocTest<ProductListCubit, ProductListState>(
       'busca sem acento encontra título com acento',
       setUp: () => when(() => getLikedProducts(1)).thenAnswer(
-        (_) async => Success(_page([_product(1, 'Café'), _product(2, 'bolsa')])),
+        (_) async =>
+            Success(_page([_product(1, 'Café'), _product(2, 'bolsa')])),
       ),
       build: build,
       act: (cubit) async {

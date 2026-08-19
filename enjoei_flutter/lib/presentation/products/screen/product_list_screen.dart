@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:enjoei_flutter/core/ui/components/enjoei_header.dart';
 import 'package:enjoei_flutter/presentation/products/components/error_state.dart';
 import 'package:enjoei_flutter/presentation/products/components/loading_grid.dart';
@@ -9,11 +11,6 @@ import 'package:enjoei_flutter/presentation/products/cubit/product_list_state.da
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Porte do `ProductListScreen`.
-///
-/// A separação do Kotlin se mantém: este widget só liga o Cubit, e
-/// [ProductListContent] recebe estado e callbacks. É o que permite testar os
-/// quatro estados sem subir DI nenhuma.
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({required this.cubit, super.key});
 
@@ -27,12 +24,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   void initState() {
     super.initState();
-    widget.cubit.loadInitial();
+    // `unawaited` explicita que o Future é fire-and-forget de propósito:
+    // initState não pode ser async, e o resultado chega pelo state.
+    unawaited(widget.cubit.loadInitial());
   }
 
   @override
   void dispose() {
-    widget.cubit.close();
+    unawaited(widget.cubit.close());
     super.dispose();
   }
 

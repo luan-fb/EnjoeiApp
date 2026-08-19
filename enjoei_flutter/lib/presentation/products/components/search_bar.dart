@@ -70,11 +70,9 @@ class _ProductSearchBarState extends State<ProductSearchBar> {
                           key: const Key('search_field'),
                           controller: _controller,
                           onChanged: widget.onQueryChanged,
-                          maxLines: 1,
                           style: AppTypography.searchInput,
                           cursorColor: AppColors.brandPurple,
                           textInputAction: TextInputAction.search,
-                          textCapitalization: TextCapitalization.none,
                           decoration: InputDecoration(
                             isDense: true,
                             border: InputBorder.none,

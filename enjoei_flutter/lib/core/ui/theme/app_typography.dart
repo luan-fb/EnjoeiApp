@@ -10,12 +10,15 @@ import 'package:google_fonts/google_fonts.dart';
 /// O pacote `google_fonts` faz o mesmo que o provider de downloadable fonts do
 /// Android: baixa na primeira execução e cacheia. Não há `.ttf` no repo.
 abstract final class AppTypography {
-  static TextStyle _montserrat(double size, FontWeight weight, {Color? color}) =>
-      GoogleFonts.montserrat(
-        fontSize: size,
-        fontWeight: weight,
-        color: color ?? AppColors.onSurface,
-      );
+  static TextStyle _montserrat(
+    double size,
+    FontWeight weight, {
+    Color? color,
+  }) => GoogleFonts.montserrat(
+    fontSize: size,
+    fontWeight: weight,
+    color: color ?? AppColors.onSurface,
+  );
 
   // Os nomes seguem os slots do Material 3 usados no Kotlin, para o mapa
   // entre os dois projetos continuar óbvio.

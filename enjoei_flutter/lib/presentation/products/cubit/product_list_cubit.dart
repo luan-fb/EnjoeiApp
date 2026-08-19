@@ -8,19 +8,6 @@ import 'package:enjoei_flutter/domain/usecase/get_liked_products_use_case.dart';
 import 'package:enjoei_flutter/presentation/products/cubit/product_list_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Porte da `ProductListViewModel`. O `emit` faz o papel do `_uiState.update`,
-/// e `state` o do `StateFlow`.
-///
-/// Duas divergências deliberadas do Kotlin, ambas por causa de como Dart
-/// funciona:
-///
-/// - **A carga inicial não roda no construtor.** No Kotlin ela ficava no
-///   `init { }`. Aqui é `loadInitial()` explícito, chamado por quem cria o
-///   Cubit: com `bloc_test`, estado emitido dentro do construtor acontece
-///   antes do teste começar a escutar e some.
-/// - **`debounce` com `Timer`, não com `Flow.debounce`.** Não existe operador
-///   equivalente sobre Cubit. `Timer` cancelável é o mínimo que resolve, sem
-///   trocar Cubit por Bloc só para ganhar `EventTransformer`.
 class ProductListCubit extends Cubit<ProductListState> {
   ProductListCubit(this._getLikedProducts)
     : super(const ProductListState(isInitialLoading: true));
@@ -33,18 +20,13 @@ class ProductListCubit extends Cubit<ProductListState> {
   /// Lista completa carregada da API — a fonte da busca local (Regra 6).
   /// Fica fora do state porque a tela nunca desenha ela, só o recorte filtrado.
   List<Product> _allItems = const [];
-
-  /// Cursor da paginação. `null` = acabou (Regra 1).
   int? _nextPage;
-
   Timer? _debounce;
 
   Future<void> loadInitial() async {
     emit(state.copyWith(isInitialLoading: true, isError: false));
 
     final result = await _getLikedProducts(_initialPage);
-    // Sem cancelamento estruturado em Dart: se o Cubit fechou durante o await,
-    // emitir aqui lança. É o substituto do CancellationException do Kotlin.
     if (isClosed) return;
 
     switch (result) {

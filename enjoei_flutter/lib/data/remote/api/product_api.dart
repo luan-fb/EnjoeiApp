@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:enjoei_flutter/data/remote/dto/products_response_dto.dart';
 
-
 /// Trade-off: perde a declaratividade do Retrofit, ganha zero build_runner.
 /// Para uma API de um endpoint, o codegen não se paga.
 class ProductApi {

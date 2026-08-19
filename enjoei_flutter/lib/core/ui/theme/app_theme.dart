@@ -1,3 +1,9 @@
+// Vários slots da paleta coincidem com o default do Material (branco, por
+// exemplo). Removê-los faria o tema depender dessa coincidência: se a cor da
+// marca mudasse, o slot ficaria no default em silêncio. A paleta é a fonte da
+// verdade — o ColorScheme é declarado por inteiro de propósito.
+// ignore_for_file: avoid_redundant_argument_values
+
 import 'package:enjoei_flutter/core/ui/theme/app_colors.dart';
 import 'package:enjoei_flutter/core/ui/theme/app_typography.dart';
 import 'package:flutter/material.dart';

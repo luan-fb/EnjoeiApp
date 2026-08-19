@@ -25,7 +25,8 @@ class ProductListState extends Equatable {
   final String query;
   final List<Product> items;
 
-  bool get isSearchEmpty => query.trim().isNotEmpty && items.isEmpty && !isInitialLoading;
+  bool get isSearchEmpty =>
+      query.trim().isNotEmpty && items.isEmpty && !isInitialLoading;
 
   ProductListState copyWith({
     bool? isInitialLoading,

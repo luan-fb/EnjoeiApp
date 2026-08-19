@@ -93,7 +93,9 @@ void main() {
   });
 
   test('encaminha a página pedida para a api', () async {
-    when(() => api.getLikedProducts(any())).thenAnswer((_) async => _response());
+    when(
+      () => api.getLikedProducts(any()),
+    ).thenAnswer((_) async => _response());
 
     await repository.getLikedProducts(7);
 
