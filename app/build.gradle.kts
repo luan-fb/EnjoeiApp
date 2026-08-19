@@ -60,6 +60,9 @@ composeCompiler {
 }
 
 dependencies {
+    // Modulo Flutter, incluido no build pelo settings.gradle.kts.
+    implementation(project(":flutter"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

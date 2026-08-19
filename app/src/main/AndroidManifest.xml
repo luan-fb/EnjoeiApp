@@ -22,6 +22,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Hospeda as telas Flutter. Nao e exportada: so o proprio app
+             navega para ela, sempre via AppNavigator.
+
+             `FlutterActivity` recebe o id do engine ja aquecido por intent,
+             entao ela nao inicializa nada — apenas se anexa. O tema de
+             lancamento evita o flash branco entre a Activity abrir e o
+             primeiro frame do Flutter. -->
+        <activity
+            android:name="io.flutter.embedding.android.FlutterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.EnjoeiApp"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
