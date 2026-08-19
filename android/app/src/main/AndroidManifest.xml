@@ -1,4 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necessária para consumir a API do Enjoei.
+
+         Pegadinha do template do Flutter: os manifests de `debug/` e `profile/`
+         já trazem esta permissão, mas só para o tooling (hot reload, debugger).
+         O de `main/` vem sem ela, então o app funciona em debug e sai sem rede
+         em release — e o sintoma é o estado de erro genérico, não um crash. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="enjoei_flutter"
         android:name="${applicationName}"
