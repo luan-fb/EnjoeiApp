@@ -2,8 +2,6 @@ package com.luan.enjoeitest.navigation
 
 import android.app.Activity
 import android.content.Intent
-import com.luan.enjoeitest.MainActivity
-import com.luan.enjoeitest.ProductListNativeActivity
 import com.luan.enjoeitest.flutter.FlutterEngineProvider
 import io.flutter.embedding.android.FlutterActivity
 
@@ -26,11 +24,7 @@ class DefaultAppNavigator(
     }
 
     private fun navigateNative(origin: Activity, destination: NativeDestination) {
-        val target = when (destination) {
-            Home -> MainActivity::class.java
-            ProductListNative -> ProductListNativeActivity::class.java
-        }
-        origin.startActivity(Intent(origin, target))
+        origin.startActivity(Intent(origin, activityFor(destination)))
     }
 
     /**
