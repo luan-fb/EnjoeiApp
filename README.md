@@ -49,6 +49,20 @@ depende de alguém lembrar de rodar não é regra.
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01-home.png" width="240" alt="grid de produtos carregados" />
+  <img src="docs/screenshots/02-search-results.png" width="240" alt="busca com resultados e opção limpar busca" />
+  <img src="docs/screenshots/03-empty-search.png" width="240" alt="estado vazio: ué, não encontramos nadinha" />
+</p>
+
+Capturas do app Flutter rodando. A paridade com a versão nativa é intencional: o mesmo
+design, os mesmos estados e a mesma formatação de moeda, para que a comparação entre as duas
+implementações seja sobre o código e não sobre a aparência.
+
+---
+
 ## Arquitetura
 
 Clean architecture em três camadas com fluxo de dados unidirecional:
