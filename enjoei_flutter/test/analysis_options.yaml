@@ -1,0 +1,14 @@
+# Override de lint só para a pasta de testes.
+#
+# Um `analysis_options.yaml` mais fundo na árvore vence para os arquivos
+# abaixo dele, e o `include` relativo herda tudo do da raiz. É o jeito Dart
+# de ter regra por pasta — não existe `sourceSets` como no Gradle.
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    # Em teste, repetir o valor default é documentação, não ruído:
+    # `_dto(listed: 100)` no caso "sem sale" diz ao leitor qual preço está em
+    # jogo, mesmo que 100 já seja o default do helper. Em código de produção
+    # a regra continua valendo.
+    avoid_redundant_argument_values: false

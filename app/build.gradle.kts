@@ -2,6 +2,10 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    // Necessário porque `android.builtInKotlin=false` desliga o Kotlin
+    // embutido do AGP 9 (ver gradle.properties). Sem versão: o KGP já entra
+    // no classpath pelos plugins de compose e serialization.
+    id("org.jetbrains.kotlin.android")
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
 }

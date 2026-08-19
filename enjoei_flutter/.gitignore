@@ -1,0 +1,23 @@
+# Artefatos gerados do módulo Flutter.
+#
+# `.android/` e `.ios/` são os wrappers que o Flutter cria para o host nativo
+# conseguir incluir este módulo. São descartáveis e recriados por
+# `flutter pub get` — por isso ficam fora do versionamento.
+#
+# Consequência prática num clone novo: é preciso rodar `flutter pub get` aqui
+# dentro **antes** do primeiro build do Gradle, senão o
+# `.android/include_flutter.groovy` que o settings.gradle.kts referencia não
+# existe ainda.
+.android/
+.ios/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+.packages
+.pub-cache/
+.pub/
+
+# IDE
+*.iml
+.idea/
