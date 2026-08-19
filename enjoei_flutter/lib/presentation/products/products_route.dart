@@ -9,7 +9,12 @@ class ProductsRouteRelative {
   ProductsRouteRelative._();
 
   /// Onde este módulo é montado dentro do AppModule.
-  static const String productsModule = '/';
+  ///
+  /// Precisa ser igual a `FlutterRoutes.PRODUCTS` no Kotlin: é a rota que o
+  /// host passa ao criar o engine. Se divergirem, a `FlutterActivity` abre
+  /// numa rota que o go_router não resolve e a tela fica em branco — sem erro
+  /// em nenhum dos lados.
+  static const String productsModule = '/products';
 
   /// Path relativo dentro do módulo.
   static const String products = '/';

@@ -7,6 +7,7 @@ import com.luan.enjoeitest.di.flutterModule
 import com.luan.enjoeitest.di.productsModule
 import com.luan.enjoeitest.flutter.FlutterEngineProvider
 import com.luan.enjoeitest.flutter.FlutterRoutes
+import com.luan.enjoeitest.navigation.CurrentActivityHolder
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -17,6 +18,7 @@ import timber.log.Timber
 class EnjoeiApp : Application() {
 
     private val flutterEngines: FlutterEngineProvider by inject()
+    private val activityHolder: CurrentActivityHolder by inject()
 
     override fun onCreate() {
         super.onCreate()
@@ -28,6 +30,10 @@ class EnjoeiApp : Application() {
             androidContext(this@EnjoeiApp)
             modules(appModule, dataModule, productsModule, flutterModule)
         }
+
+        // A ponte precisa saber qual Activity esta em primeiro plano para
+        // conseguir iniciar a proxima quando o Dart pede navegacao.
+        registerActivityLifecycleCallbacks(activityHolder)
 
         warmUpFlutter()
     }

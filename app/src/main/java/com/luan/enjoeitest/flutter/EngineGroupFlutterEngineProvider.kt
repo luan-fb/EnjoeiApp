@@ -1,6 +1,7 @@
 package com.luan.enjoeitest.flutter
 
 import android.content.Context
+import com.luan.enjoeitest.flutter.bridge.FlutterBridge
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.FlutterEngineGroup
@@ -24,6 +25,7 @@ import kotlin.system.measureTimeMillis
 class EngineGroupFlutterEngineProvider(
     private val context: Context,
     private val engineGroup: FlutterEngineGroup,
+    private val bridge: FlutterBridge,
 ) : FlutterEngineProvider {
 
     override fun cacheIdFor(route: String): String = "$CACHE_PREFIX$route"
@@ -48,6 +50,10 @@ class EngineGroupFlutterEngineProvider(
         // O tempo aqui é o que o usuário pagaria em tela branca se a criação
         // acontecesse no momento da navegação. É por isso que existe warmUp.
         Timber.d("engine criado para %s em %d ms", route, elapsed)
+
+        // A ponte precisa ser instalada em cada engine: cada um tem seu
+        // proprio isolate Dart, entao canal registrado num nao vale nos outros.
+        bridge.attachTo(engine)
 
         FlutterEngineCache.getInstance().put(cacheId, engine)
         return engine

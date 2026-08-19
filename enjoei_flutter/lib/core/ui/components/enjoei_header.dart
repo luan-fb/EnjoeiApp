@@ -7,7 +7,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// `statusBarsPadding()` do Compose vira `SafeArea(bottom: false)` — mesma
 /// função, nome diferente: empurrar o conteúdo para baixo da status bar.
 class EnjoeiHeader extends StatelessWidget implements PreferredSizeWidget {
-  const EnjoeiHeader({super.key});
+  const EnjoeiHeader({this.action, super.key});
+
+  /// Widget opcional alinhado à direita do logo.
+  ///
+  /// Existe para o arranjo híbrido: quando esta tela roda embarcada no app
+  /// nativo, ela oferece um atalho de volta para a versão Compose. Rodando
+  /// sozinha, o parâmetro fica nulo e o header é idêntico ao original.
+  final Widget? action;
 
   static const double _barHeight = 60;
   static const double _dividerHeight = 3;
@@ -26,12 +33,23 @@ class EnjoeiHeader extends StatelessWidget implements PreferredSizeWidget {
           children: [
             SizedBox(
               height: _barHeight,
-              child: Center(
-                child: SvgPicture.asset(
-                  'assets/icons/logo_enjoei.svg',
-                  width: 30,
-                  height: 33,
-                ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/logo_enjoei.svg',
+                    width: 30,
+                    height: 33,
+                  ),
+                  if (action case final action?)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 20),
+                        child: action,
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(

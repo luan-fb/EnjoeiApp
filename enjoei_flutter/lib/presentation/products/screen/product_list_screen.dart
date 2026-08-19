@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:enjoei_flutter/core/bridge/native_navigator.dart';
 import 'package:enjoei_flutter/core/ui/components/enjoei_header.dart';
+import 'package:enjoei_flutter/core/ui/theme/app_typography.dart';
 import 'package:enjoei_flutter/presentation/products/components/error_state.dart';
 import 'package:enjoei_flutter/presentation/products/components/loading_grid.dart';
 import 'package:enjoei_flutter/presentation/products/components/product_grid.dart';
@@ -46,6 +48,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
           onLoadMore: widget.cubit.loadNextPage,
           onRetryInitial: widget.cubit.retry,
           onRetryNextPage: widget.cubit.loadNextPage,
+          // Nesta branch o módulo roda sempre embarcado no app nativo, então
+          // o atalho é incondicional. Na branch `flutter`, onde o app roda
+          // sozinho, esta linha não existe — o canal não teria host do outro
+          // lado e a chamada falharia com MissingPluginException.
+          onOpenNative: () => unawaited(
+            const NativeNavigator().navigateTo(
+              NativeDestination.productListNative,
+            ),
+          ),
         ),
       ),
     );
@@ -60,6 +71,7 @@ class ProductListContent extends StatelessWidget {
     required this.onLoadMore,
     required this.onRetryInitial,
     required this.onRetryNextPage,
+    this.onOpenNative,
     super.key,
   });
 
@@ -69,10 +81,22 @@ class ProductListContent extends StatelessWidget {
   final VoidCallback onRetryInitial;
   final VoidCallback onRetryNextPage;
 
+  /// Atalho para a versão Compose da mesma tela.
+  ///
+  /// Nulo quando o app Flutter roda sozinho — só o arranjo híbrido preenche.
+  final VoidCallback? onOpenNative;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const EnjoeiHeader(),
+      appBar: EnjoeiHeader(
+        action: onOpenNative == null
+            ? null
+            : GestureDetector(
+                onTap: onOpenNative,
+                child: Text('ver em compose', style: AppTypography.clearSearch),
+              ),
+      ),
       body: Column(
         children: [
           Padding(
