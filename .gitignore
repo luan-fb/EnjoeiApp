@@ -43,3 +43,15 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Gradle na raiz do repo.
+#
+# O .gitignore do template do Flutter cobre `android/.gradle`, porque assume o
+# projeto Flutter na raiz e o Android aninhado. Aqui o Gradle tambem roda da
+# raiz (e vai rodar ainda mais na branch `main`, onde os dois projetos
+# convivem), entao esses precisam ser ignorados explicitamente.
+#
+# `local.properties` guarda o caminho do SDK da maquina — o proprio arquivo
+# avisa que nao deve ser versionado.
+.gradle/
+local.properties
