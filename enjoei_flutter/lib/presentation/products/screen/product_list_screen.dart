@@ -1,12 +1,19 @@
+import 'package:enjoei_flutter/core/ui/components/enjoei_header.dart';
+import 'package:enjoei_flutter/presentation/products/components/error_state.dart';
+import 'package:enjoei_flutter/presentation/products/components/loading_grid.dart';
+import 'package:enjoei_flutter/presentation/products/components/product_grid.dart';
+import 'package:enjoei_flutter/presentation/products/components/search_bar.dart';
+import 'package:enjoei_flutter/presentation/products/components/search_empty_state.dart';
 import 'package:enjoei_flutter/presentation/products/cubit/product_list_cubit.dart';
 import 'package:enjoei_flutter/presentation/products/cubit/product_list_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// TEMPORÁRIO — Fase 5.
+/// Porte do `ProductListScreen`.
 ///
-/// Já é o Cubit de verdade por trás, mas a UI ainda é crua: prova os estados
-/// e a busca funcionando. A Fase 6 traz grid, shimmer, tema e o card real.
+/// A separação do Kotlin se mantém: este widget só liga o Cubit, e
+/// [ProductListContent] recebe estado e callbacks. É o que permite testar os
+/// quatro estados sem subir DI nenhuma.
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({required this.cubit, super.key});
 
@@ -20,8 +27,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   void initState() {
     super.initState();
-    // A carga inicial é disparada aqui, não no construtor do Cubit ver o
-    // comentário no ProductListCubit sobre testabilidade.
     widget.cubit.loadInitial();
   }
 
@@ -35,88 +40,68 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget build(BuildContext context) {
     return BlocProvider<ProductListCubit>.value(
       value: widget.cubit,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('enjoei · fase 5')),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: TextField(
-                onChanged: widget.cubit.onQueryChanged,
-                decoration: const InputDecoration(
-                  hintText: 'buscar',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ),
-            const Expanded(child: _Body()),
-          ],
+      child: BlocBuilder<ProductListCubit, ProductListState>(
+        builder: (context, state) => ProductListContent(
+          state: state,
+          onQueryChanged: widget.cubit.onQueryChanged,
+          onLoadMore: widget.cubit.loadNextPage,
+          onRetryInitial: widget.cubit.retry,
+          onRetryNextPage: widget.cubit.loadNextPage,
         ),
       ),
     );
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body();
+@visibleForTesting
+class ProductListContent extends StatelessWidget {
+  const ProductListContent({
+    required this.state,
+    required this.onQueryChanged,
+    required this.onLoadMore,
+    required this.onRetryInitial,
+    required this.onRetryNextPage,
+    super.key,
+  });
+
+  final ProductListState state;
+  final ValueChanged<String> onQueryChanged;
+  final VoidCallback onLoadMore;
+  final VoidCallback onRetryInitial;
+  final VoidCallback onRetryNextPage;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductListCubit, ProductListState>(
-      builder: (context, state) {
-        if (state.isInitialLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (state.isError) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('deu ruim'),
-                TextButton(
-                  onPressed: context.read<ProductListCubit>().retry,
-                  child: const Text('tentar de novo'),
-                ),
-              ],
+    return Scaffold(
+      appBar: const EnjoeiHeader(),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: ProductSearchBar(
+              query: state.query,
+              onQueryChanged: onQueryChanged,
             ),
-          );
-        }
-
-        if (state.isSearchEmpty) {
-          return const Center(child: Text('ué, não encontramos nadinha'));
-        }
-
-        return NotificationListener<ScrollEndNotification>(
-          onNotification: (notification) {
-            final metrics = notification.metrics;
-            if (metrics.pixels >= metrics.maxScrollExtent - 300) {
-              context.read<ProductListCubit>().loadNextPage();
-            }
-            return false;
-          },
-          child: ListView.builder(
-            itemCount: state.items.length + (state.isLoadingNextPage ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (index >= state.items.length) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              final product = state.items[index];
-              return ListTile(
-                title: Text(product.title),
-                subtitle: Text(
-                  'de ${product.listedPrice} por ${product.salePrice} '
-                  '(${product.discountPercent ?? 0}%)',
-                ),
-              );
-            },
           ),
-        );
-      },
+          Expanded(child: _body()),
+        ],
+      ),
+    );
+  }
+
+  Widget _body() {
+    if (state.isInitialLoading) return const LoadingGrid();
+    if (state.isError) return ErrorState(onRetry: onRetryInitial);
+    if (state.isSearchEmpty) {
+      return SearchEmptyState(onClearSearch: () => onQueryChanged(''));
+    }
+
+    return ProductGrid(
+      items: state.items,
+      isLoadingNextPage: state.isLoadingNextPage,
+      pageError: state.pageError,
+      onLoadMore: onLoadMore,
+      onRetryNextPage: onRetryNextPage,
     );
   }
 }
